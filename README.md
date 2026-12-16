@@ -12,7 +12,8 @@ A TypeScript-based end-to-end test automation framework built with **Playwright 
 - **Authentication setup:** A setup project creates and saves browser authentication state for dependent browser projects.
 - **Cross-browser projects:** Chromium and Firefox.
 - **Parallel execution and retries:** Configured in `playwright.config.ts`.
-- **Network capabilities:** Request interception, API mocking, and network-handling scenarios.
+- **Network capabilities:** Request interception, browser-level API mocking, and network-handling scenarios.
+- **Standalone API testing:** Browser-free REST API tests using Playwright's `APIRequestContext` / `request` fixture.
 - **Diagnostics:** HTML report, failure screenshots, and trace collection on the first retry.
 - **AI-assisted failure reporting:** A custom reporter classifies failed tests, reports a confidence score, and indicates whether human review is required.
 
@@ -42,6 +43,7 @@ A TypeScript-based end-to-end test automation framework built with **Playwright 
 │   ├── reporters/       # AI-assisted failure reporter
 │   └── test-data/       # Test data
 ├── tests/
+│   ├── api/             # Standalone browser-free REST API tests
 │   ├── auth/            # Authentication setup
 │   ├── builders/        # Builder tests
 │   └── ui/              # UI, login, product, network and mocking tests
@@ -108,6 +110,18 @@ Run the complete suite:
 npx playwright test
 ```
 
+Run standalone API tests without launching a browser:
+
+```bash
+npm run test:api
+```
+
+Run browser UI tests (Chromium and Firefox):
+
+```bash
+npm run test:ui
+```
+
 Run a specific browser project:
 
 ```bash
@@ -151,20 +165,19 @@ The workflow is triggered on pushes and pull requests targeting `main` or `maste
 
 ### Automatic push / pull request validation
 
-The automatic `validate` job:
-1. Checks out the repository.
-2. Sets up Node.js and npm caching.
-3. Installs dependencies using `npm ci`.
-4. Runs `npx playwright test --list` to validate test discovery and configuration.
+The workflow runs two automatic jobs on pushes and pull requests:
 
-This job does **not** launch browsers or execute the UI tests.
+- **Validate:** installs dependencies and runs `npx playwright test --list` to validate test discovery and configuration.
+- **Standalone API tests:** runs `npm run test:api` using Playwright's request fixture. This job does **not** install or launch a browser and does not depend on the authentication setup project. Its HTML report is uploaded as `api-playwright-report`.
+
+The API suite currently covers product catalogue retrieval, brand catalogue retrieval, product search, and missing-search-parameter validation.
 
 ### Manual browser-test job
 
 When the workflow is manually dispatched, the `browser-tests` job:
 1. Installs dependencies and Playwright browsers.
-2. Runs `npx playwright test`.
-3. Uploads the Playwright HTML report as a workflow artifact when available.
+2. Runs `npm run test:ui` across Chromium and Firefox.
+3. Uploads the UI Playwright HTML report as `ui-playwright-report` when available.
 
 ### External test-site limitation
 

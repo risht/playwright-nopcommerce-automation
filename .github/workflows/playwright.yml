@@ -7,6 +7,9 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     name: Validate Playwright configuration
@@ -26,6 +29,36 @@ jobs:
 
       - name: Validate test discovery
         run: npx playwright test --list
+
+  api-tests:
+    name: Standalone API tests (no browser)
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run standalone API tests
+        run: npm run test:api
+
+      - name: Upload API Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-playwright-report
+          path: playwright-report/
+          retention-days: 30
+          if-no-files-found: ignore
 
   browser-tests:
     name: Browser tests (manual run)
@@ -49,14 +82,14 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps
 
-      - name: Run Playwright tests
-        run: npx playwright test
+      - name: Run UI browser tests
+        run: npm run test:ui
 
-      - name: Upload Playwright report
+      - name: Upload UI Playwright report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: ui-playwright-report
           path: playwright-report/
           retention-days: 30
           if-no-files-found: ignore

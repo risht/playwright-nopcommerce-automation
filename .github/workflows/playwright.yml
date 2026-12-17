@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [main, master]
   workflow_dispatch:
+  schedule:
+    - cron: '30 20 * * *' # Daily at 2:00 AM IST (20:30 UTC)
 
 permissions:
   contents: read

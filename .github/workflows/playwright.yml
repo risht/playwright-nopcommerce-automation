@@ -32,11 +32,11 @@ jobs:
       - name: Validate test discovery
         run: npx playwright test --list
 
-  api-tests:
-    name: Standalone API tests (no browser)
+  api-mocking-tests:
+    name: Browser-based API mocking tests
     needs: validate
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -50,14 +50,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run standalone API tests
-        run: npm run test:api
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
 
-      - name: Upload API Playwright report
+      - name: Run API mocking tests
+        run: npm run test:api-mocking
+
+      - name: Upload API mocking Playwright report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: api-playwright-report
+          name: api-mocking-playwright-report
           path: playwright-report/
           retention-days: 30
           if-no-files-found: ignore

@@ -26,11 +26,18 @@ export default defineConfig({
   projects: [
     {
       name: 'setup',
-      testMatch: /auth\.setup\.spec\.ts/,
+      testMatch: /auth\\.setup\\.spec\\.ts/,
     },
     {
       name: 'api',
-      testMatch: /\.api\.spec\.ts/,
+      testMatch: /\\.api\\.spec\\.ts/,
+    },
+    {
+      name: 'api-mocking',
+      testMatch: /apiMocking\\.spec\\.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+      },
     },
     {
       name: 'chromium',
@@ -39,7 +46,7 @@ export default defineConfig({
         ...devices['Desktop Chrome'],
         storageState: 'playwright/.auth/user.json',
       },
-      testIgnore: [/auth\.setup\.spec\.ts/, /\.api\.spec\.ts/],
+      testIgnore: [/auth\\.setup\\.spec\\.ts/, /\\.api\\.spec\\.ts/],
     },
     {
       name: 'firefox',
@@ -48,7 +55,7 @@ export default defineConfig({
         ...devices['Desktop Firefox'],
         storageState: 'playwright/.auth/user.json',
       },
-      testIgnore: [/auth\.setup\.spec\.ts/, /\.api\.spec\.ts/],
+      testIgnore: [/auth\\.setup\\.spec\\.ts/, /\\.api\\.spec\\.ts/],
     },
   ],
 });

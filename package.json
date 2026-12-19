@@ -7,7 +7,7 @@
     "test": "playwright test",
     "test:ui": "playwright test --project=chromium",
     "test:firefox": "playwright test --project=firefox",
-    "test:api-mocking": "playwright test --project=api-mocking",
+    "test:api-mocking": "playwright test tests/ui/apiMocking.spec.ts --project=api-mocking",
     "test:report": "playwright show-report"
   },
   "keywords": [],
